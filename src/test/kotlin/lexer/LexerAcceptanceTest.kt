@@ -32,7 +32,8 @@ class LexerAcceptanceTest {
                         LexToken.IdentifierToken("x"),
                         LexToken.EqualToken(),
                         LexToken.ConstantToken("1"),
-                        LexToken.PunctuatorToken.SemiColonToken()
+                        LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.EOFToken(),
                     )
                 ),
                 Arguments.of(
@@ -44,7 +45,8 @@ class LexerAcceptanceTest {
                         LexToken.ConstantToken("5"),
                         LexToken.AddToken("+"),
                         LexToken.ConstantToken("4"),
-                        LexToken.PunctuatorToken.SemiColonToken()
+                        LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.EOFToken(),
                     )
                 ),
                 Arguments.of(
@@ -60,7 +62,8 @@ class LexerAcceptanceTest {
                         LexToken.ConstantToken("1"),
                         LexToken.PunctuatorToken.CloseBracketToken(),
                         LexToken.PunctuatorToken.OpenScopeToken(),
-                        LexToken.PunctuatorToken.CloseScopeToken()
+                        LexToken.PunctuatorToken.CloseScopeToken(),
+                        LexToken.EOFToken(),
                     )
                 ),
                 Arguments.of(
@@ -75,6 +78,7 @@ class LexerAcceptanceTest {
                         LexToken.ConstantToken("1"),
                         LexToken.PunctuatorToken.CloseBracketToken(),
                         LexToken.PunctuatorToken.OpenScopeToken(),
+                        LexToken.EOFToken(),
                     )
                 ),
                 Arguments.of(
@@ -96,7 +100,8 @@ class LexerAcceptanceTest {
                         LexToken.EqualToken(),
                         LexToken.ConstantToken("1"),
                         LexToken.PunctuatorToken.SemiColonToken(),
-                        LexToken.PunctuatorToken.CloseScopeToken()
+                        LexToken.PunctuatorToken.CloseScopeToken(),
+                        LexToken.EOFToken(),
                     )
                 ),
 

@@ -22,6 +22,7 @@ sealed interface LexToken {
     data class AddToken(val value: String = "+"): LexToken
     data class IfToken(val value: String = "if"): LexToken
     data class EquivToken(val value: String = "=="): LexToken
+    data class EOFToken(val value: String = "EOF"): LexToken
 
 
     sealed interface PunctuatorToken : LexToken {

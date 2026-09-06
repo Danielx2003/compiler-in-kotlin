@@ -16,6 +16,7 @@ class Lexer {
                 str.append(c)
         } while (true)
 
+        tokens.add(LexToken.EOFToken())
         return tokens
     }
 }
