@@ -15,7 +15,8 @@ enum class LexTokenType {
     LEX_TOKEN_OPEN_SCOPE,
     LEX_TOKEN_CLOSE_SCOPE,
     LEX_TOKEN_WHITESPACE,
-    LEX_TOKEN_NEW_LINE
+    LEX_TOKEN_NEW_LINE,
+    LEX_TOKEN_COMMA
 }
 
 sealed interface LexToken {
@@ -77,6 +78,9 @@ sealed interface LexToken {
         data class CloseScopeToken(val value: String = "}") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_CLOSE_SCOPE
         }
+        data class CommaToken(val value: String = ","): PunctuatorToken {
+            override val type: LexTokenType = LexTokenType.LEX_TOKEN_COMMA
+        }
 
         data class WhitespaceToken(val value: String = " "): PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_WHITESPACE
@@ -112,6 +116,7 @@ sealed interface LexToken {
                     "}" -> CloseScopeToken()
                     "\n" -> NewLineToken()
                     " " -> WhitespaceToken()
+                    "," -> CommaToken()
                     else -> null
                 }
             }
