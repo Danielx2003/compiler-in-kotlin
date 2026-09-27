@@ -6,7 +6,7 @@ import java.util.*
 class ScopeResolver(
     val lines: List<AstLine>
 ) {
-    val scopes = Stack<MutableSet<String>>()
+    val scopes = LinkedList<MutableSet<String>>()
 
     fun resolve(): Boolean {
         createSymbolTableStack()
@@ -41,7 +41,7 @@ class ScopeResolver(
 
         params as AstParam.Data
 
-        scopes.peek().add((params.id as AstId.Data).text)
+        register((params.id as AstId.Data).text)
         resolveParamsTail(params.tail)
     }
 
@@ -49,14 +49,14 @@ class ScopeResolver(
         if (params is AstParamTail.None) return
 
         params as AstParamTail.Data
-        scopes.peek().add((params.id as AstId.Data).text)
+        register((params.id as AstId.Data).text)
         resolveParamsTail(params.next)
     }
 
     private fun resolveVariableDeclaration(variableDeclaration: AstVariableDeclaration): Boolean {
         val result = resolveExpression(variableDeclaration.expr)
 
-        scopes.peek().add((variableDeclaration.id as AstId.Data).text)
+        register((variableDeclaration.id as AstId.Data).text)
 
         return result
     }
@@ -106,7 +106,7 @@ class ScopeResolver(
                 lookup((term.value as AstId.Data).text)
             }
             is AstFuncCall -> {
-                lookup((((term.value as AstFuncCall).id) as AstId.Data).text)
+                lookup(((term.value.id) as AstId.Data).text)
             }
             is AstConstant -> true
             else -> {
@@ -115,8 +115,8 @@ class ScopeResolver(
         }
     }
 
-    // Need to flip this to look from top to bottom of stack
     private fun lookup(value: String): Boolean = scopes.any { it.contains(value) }
+    private fun register(value: String) = scopes.peekLast().add(value)
     private fun createSymbolTableStack() = scopes.add(mutableSetOf<String>())
     private fun popSymbolTableStack() = scopes.pop()
 }
