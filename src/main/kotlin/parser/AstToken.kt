@@ -8,6 +8,7 @@ enum class AstType {
     INT,
     STRING,
     FLOAT,
+    VOID,
     ERROR;
 
     companion object {
@@ -15,9 +16,8 @@ enum class AstType {
             val value = (token as? LexToken.TypeToken)?.value
 
             return when (value) {
-                "int" -> {
-                    Success(INT)
-                }
+                "int" -> Success(INT)
+                "void" -> Success(VOID)
                 else -> {
                     throw Exception("hello")
                 }
@@ -135,7 +135,7 @@ sealed interface AstExpr {
 }
 
 
-data class AstRet(
+data class AstReturn(
     val expr: AstExpr
 )
 
@@ -194,6 +194,7 @@ sealed interface AstFunctionDeclaration {
     ): AstFunctionDeclaration
 
     object EOF: AstFunctionDeclaration
+    object Error: AstFunctionDeclaration
 }
 
 sealed interface AstLine {

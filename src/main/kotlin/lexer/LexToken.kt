@@ -18,7 +18,8 @@ enum class LexTokenType {
     LEX_TOKEN_CLOSE_SCOPE,
     LEX_TOKEN_WHITESPACE,
     LEX_TOKEN_NEW_LINE,
-    LEX_TOKEN_COMMA
+    LEX_TOKEN_COMMA,
+    LEX_TOKEN_RETURN,
 }
 
 sealed interface LexToken {
@@ -43,6 +44,10 @@ sealed interface LexToken {
         override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
             stringBuilder.append(value)
         }
+    }
+
+    data class ReturnToken(val value: String = "return"): LexToken {
+        override val type: LexTokenType = LexTokenType.LEX_TOKEN_RETURN
     }
 
     data class TypeToken(val value: String): LexToken {
@@ -168,6 +173,8 @@ sealed interface LexToken {
         fun fromStringOrNull(value: String): LexToken? {
             return when (value) {
                 "int" -> TypeToken("int")
+                "void" -> TypeToken("void")
+                "return" -> ReturnToken()
                 "+" -> AddToken()
                 "if" -> IfToken()
                 "=" -> EqualToken()

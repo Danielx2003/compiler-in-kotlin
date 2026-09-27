@@ -115,11 +115,11 @@ val cases = listOf(
     ),
     ParserTestCase(
         name = "function declaration",
-        source = "int add(int x, int y) { int z = 1; }",
+        source = "void add(int x, int y) { int z = 1; }",
         expected = listOf(
             AstLine.Data<AstFunctionDeclaration>(
                 AstFunctionDeclaration.Data(
-                    returnType = AstType.INT,
+                    returnType = AstType.VOID,
                     id = AstId.Data("add"),
                     params = AstParam.Data(
                         type = AstType.INT,
@@ -150,11 +150,11 @@ val cases = listOf(
     ),
     ParserTestCase(
         name = "function declaration body with multiple lines",
-        source = "int add(int x, int y) { int z = 1; int a = 2; }",
+        source = "void add(int x, int y) { int z = 1; int a = 2; }",
         expected = listOf(
             AstLine.Data<AstFunctionDeclaration>(
                 AstFunctionDeclaration.Data(
-                    returnType = AstType.INT,
+                    returnType = AstType.VOID,
                     id = AstId.Data("add"),
                     params = AstParam.Data(
                         type = AstType.INT,
@@ -184,6 +184,43 @@ val cases = listOf(
                                     expr = AstExpr.Data(
                                         term = AstTerm.Data<AstConstant>(AstConstant.Data(2)),
                                         tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    ),
+    ParserTestCase(
+        name = "function declaration with return type",
+        source = "int add(int x, int y) { return x + y; }",
+        expected = listOf(
+            AstLine.Data<AstFunctionDeclaration>(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.INT,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data<AstReturn>(
+                                AstReturn(
+                                    AstExpr.Data(
+                                        term = AstTerm.Data<AstId>(AstId.Data("x")),
+                                        tail = AstExprTail.Data(
+                                            op = AstOpType.AstOpAdd,
+                                            term = AstTerm.Data<AstId>(AstId.Data("y")),
+                                            next = AstExprTail.EndOfTail
+                                        )
                                     )
                                 )
                             )

@@ -2,6 +2,8 @@ package org.example.parser
 
 import dev.forkhandles.result4k.Failure
 import dev.forkhandles.result4k.Success
+import dev.forkhandles.result4k.map
+import dev.forkhandles.result4k.onFailure
 import org.example.lexer.LexToken
 import org.example.lexer.LexTokenType
 
@@ -97,6 +99,12 @@ class Parser(
                     else -> throw Exception("parseLine ID is not implemented")
                 }
             }
+            LexTokenType.LEX_TOKEN_RETURN -> {
+                consume()
+                val returnToken = AstLine.Data<AstReturn>(AstReturn(parseExpression()))
+                parseTerminator()
+                returnToken
+            }
             else -> throw Exception("Unexpected token ${tokens[curIdx].type}")
         }
     }
@@ -131,6 +139,7 @@ class Parser(
             throw Exception("do cleanup in parseFunctionDeclaration")
         }
 
+        val type = AstType.fromToken(cur()).map { it }.onFailure { return AstFunctionDeclaration.Error }
         consume()
 
         if (notMatch(LexTokenType.LEX_TOKEN_IDENTIFIER)) {
@@ -160,7 +169,7 @@ class Parser(
         return when (val body = parseBody()) {
             is AstBody.Data -> {
                 AstFunctionDeclaration.Data(
-                    AstType.INT,
+                    type,
                     id,
                     params,
                     body
@@ -301,11 +310,9 @@ class Parser(
     }
 
     private fun parseBody(): AstBody {
-        // need number of lines
         val lines: MutableList<AstLine> = mutableListOf()
 
         if (match(LexTokenType.LEX_TOKEN_OPEN_SCOPE)) {
-            val curType = cur().type
             val numLines = (cur() as LexToken.PunctuatorToken.OpenScopeToken).numLines
             consume()
 
