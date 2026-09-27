@@ -25,7 +25,7 @@ data class ParserTestCase(
     val expected: List<AstLine>
 )
 
-val cases = listOf(
+private val cases = listOf(
     ParserTestCase(
         name = "simple if",
         source = "if (x == 5) { int y = 1; }",
