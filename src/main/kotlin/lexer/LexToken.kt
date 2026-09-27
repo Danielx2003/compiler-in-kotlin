@@ -1,5 +1,7 @@
 package org.example.lexer
 
+import java.util.Stack
+
 enum class LexTokenType {
     LEX_TOKEN_IDENTIFIER,
     LEX_TOKEN_TYPE,
@@ -22,19 +24,23 @@ enum class LexTokenType {
 sealed interface LexToken {
     val type: LexTokenType
 
-    fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>) {
+    fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
         if (stringBuilder.toString().isNotBlank()) {
             val token = fromStringOrNull(stringBuilder.toString())
-            if (token != null) tokens.add(token)
+            if (token != null) {
+                tokens.add(token)
+                scopes.peek().numTokens++
+            }
         }
         stringBuilder.clear()
         tokens.add(this)
+        scopes.peek().numTokens++
     }
 
     data class IdentifierToken(val value: String) : LexToken {
         override val type: LexTokenType = LexTokenType.LEX_TOKEN_IDENTIFIER
 
-        override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>) {
+        override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
             stringBuilder.append(value)
         }
     }
@@ -65,6 +71,11 @@ sealed interface LexToken {
     sealed interface PunctuatorToken : LexToken {
         data class SemiColonToken(val value: String = ";") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_SEMI_COLON
+
+            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
+                super.handle(stringBuilder, tokens, scopes)
+                scopes.peek().numLines++
+            }
         }
         data class OpenBracketToken(val value: String = "(") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_OPEN_BRACKET
@@ -74,9 +85,33 @@ sealed interface LexToken {
         }
         data class OpenScopeToken(val value: String = "{") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_OPEN_SCOPE
+            var numLines: Int = 0
+
+            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
+                if (stringBuilder.toString().isNotBlank()) {
+                    val token = LexToken.fromStringOrNull(stringBuilder.toString())
+                    if (token != null) {
+                        tokens.add(token)
+                        scopes.peek().numTokens++
+                    }
+                }
+                stringBuilder.clear()
+                tokens.add(this)
+
+                scopes.add(Scope())
+                scopes.peek().numTokens++
+            }
         }
         data class CloseScopeToken(val value: String = "}") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_CLOSE_SCOPE
+
+            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
+                super.handle(stringBuilder, tokens, scopes)
+
+                val openScopeToken: OpenScopeToken = tokens.get(tokens.size - scopes.peek().numTokens) as OpenScopeToken
+                openScopeToken.numLines = scopes.peek().numLines
+                scopes.pop()
+            }
         }
         data class CommaToken(val value: String = ","): PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_COMMA
@@ -85,10 +120,13 @@ sealed interface LexToken {
         data class WhitespaceToken(val value: String = " "): PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_WHITESPACE
 
-            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>) {
+            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
                 if (stringBuilder.toString().isNotBlank()) {
                     val token = LexToken.fromStringOrNull(stringBuilder.toString())
-                    if (token != null) tokens.add(token)
+                    if (token != null) {
+                        scopes.peek().numTokens++
+                        tokens.add(token)
+                    }
                 }
                 stringBuilder.clear()
             }
@@ -97,10 +135,13 @@ sealed interface LexToken {
         data class NewLineToken(val value: String = "\n") : PunctuatorToken {
             override val type: LexTokenType = LexTokenType.LEX_TOKEN_NEW_LINE
 
-            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>) {
+            override fun handle(stringBuilder: StringBuilder, tokens: MutableList<LexToken>, scopes: Stack<Scope>) {
                 if (stringBuilder.toString().isNotBlank()) {
                     val token = LexToken.fromStringOrNull(stringBuilder.toString())
-                    if (token != null) tokens.add(token)
+                    if (token != null) {
+                        scopes.peek().numTokens++
+                        tokens.add(token)
+                    }
                 }
                 stringBuilder.clear()
             }
