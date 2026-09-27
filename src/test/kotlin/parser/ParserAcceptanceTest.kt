@@ -75,7 +75,39 @@ class ParserAcceptanceTest {
         )
 
         val parser = Parser(tokens)
+        parser.parse()
+    }
 
+    @Test
+    fun `parse variable re-assignment to constant`() {
+        val tokens = listOf(
+            LexToken.IdentifierToken("x"),
+            LexToken.EqualToken(),
+            LexToken.ConstantToken("1"),
+            LexToken.PunctuatorToken.SemiColonToken(),
+            LexToken.EOFToken(),
+        )
+
+        val parser = Parser(tokens)
+        parser.parse()
+    }
+
+    @Test
+    fun `parse variable re-assignment to function call`() {
+        val tokens = listOf(
+            LexToken.IdentifierToken("x"),
+            LexToken.EqualToken(),
+            LexToken.IdentifierToken("add"),
+            LexToken.PunctuatorToken.OpenBracketToken(),
+            LexToken.ConstantToken("1"),
+            LexToken.PunctuatorToken.CommaToken(),
+            LexToken.IdentifierToken("y"),
+            LexToken.PunctuatorToken.CloseBracketToken(),
+            LexToken.PunctuatorToken.SemiColonToken(),
+            LexToken.EOFToken()
+        )
+
+        val parser = Parser(tokens)
         parser.parse()
     }
 }

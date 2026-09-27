@@ -78,6 +78,7 @@ sealed interface AstParam {
 
     object EOF: AstParam
     object Error: AstParam
+    object None: AstParam
 }
 
 sealed interface AstParamTail {
@@ -130,6 +131,7 @@ sealed interface AstExpr {
     ): AstExpr
 
     object EOF: AstExpr
+    object Error: AstExpr
 }
 
 
@@ -143,10 +145,17 @@ data class AstVariableDeclaration(
     val expr: AstExpr
 )
 
-data class AstAssignment(
-    val id: AstId,
-    val expr: AstExpr
-)
+sealed interface AstAssignment {
+
+    data class Data(
+        val id: AstId,
+        val expr: AstExpr
+    ): AstAssignment
+    object EOF: AstAssignment
+    object Error: AstAssignment
+
+}
+
 
 data class AstCondition(
     val leftTerm: AstTerm,
@@ -156,7 +165,7 @@ data class AstCondition(
 
 sealed interface AstBody {
     data class Data(
-        val lines: List<AstLine<*>>
+        val lines: List<AstLine>
     ): AstBody
     object EOF : AstBody
     // add one for failures
@@ -180,13 +189,16 @@ sealed interface AstFunctionDeclaration {
     data class Data(
         val returnType: AstType,
         val id: AstId,
-        val params: List<AstParam>,
+        val params: AstParam,
         val body: AstBody
     ): AstFunctionDeclaration
 
     object EOF: AstFunctionDeclaration
 }
 
-class AstLine<T>(
-    data: T
-)
+sealed interface AstLine {
+
+    data class Data<T>(val value: T): AstLine
+    object Error: AstLine
+    object EOF: AstLine
+}

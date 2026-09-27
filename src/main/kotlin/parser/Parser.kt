@@ -10,10 +10,14 @@ class Parser(
 ) {
     var curIdx = 0
 
-    fun parse() {
+    fun parse(): List<AstLine> {
+        val result = mutableListOf<AstLine>()
+
         while (!match(LexTokenType.LEX_TOKEN_EOF)) {
-            val astLine = parseLine()
+            result.add(parseLine())
         }
+
+        return result
     }
 
     private fun parseEquals() {
@@ -64,30 +68,61 @@ class Parser(
         }
     }
 
-    private fun parseLine(): AstLine<*> {
+    private fun parseLine(): AstLine {
         return when (tokens[curIdx].type) {
             LexTokenType.LEX_TOKEN_IF -> {
                 consume()
-                AstLine<AstIfStmt>(parseIf())
+                AstLine.Data<AstIfStmt>(parseIf())
             }
             LexTokenType.LEX_TOKEN_TYPE -> {
-                when (val token = peek(2)) {
+                when (peek(2)) {
                     is LexToken.EqualToken -> {
                         val variableDeclaration = parseVariableDeclaration()
                         parseTerminator()
-                        AstLine<AstVariableDeclaration>(variableDeclaration)
+                        AstLine.Data<AstVariableDeclaration>(variableDeclaration)
                     }
                     is LexToken.PunctuatorToken.OpenBracketToken -> {
-                        AstLine<AstFunctionDeclaration>(parseFunctionDeclaration())
+                        AstLine.Data<AstFunctionDeclaration>(parseFunctionDeclaration())
                     }
-                    else -> { throw Exception("parseLine: Expected Token = Type. Unexpected token type ${token.type}") }
+                    else -> { throw Exception("parseLine: Expected Token = Type. Unexpected token type ${tokens[curIdx].type}") }
                 }
             }
             LexTokenType.LEX_TOKEN_IDENTIFIER -> {
-                throw Exception("parseLine ID is not implemented")
+                when (peek(1)) {
+                    is LexToken.EqualToken -> {
+                        val assignment = parseAssignment()
+                        parseTerminator()
+                        AstLine.Data<AstAssignment>(assignment)
+                    }
+                    else -> throw Exception("parseLine ID is not implemented")
+                }
             }
             else -> throw Exception("Unexpected token ${tokens[curIdx].type}")
         }
+    }
+
+    private fun parseAssignment(): AstAssignment {
+        if (notMatch(LexTokenType.LEX_TOKEN_IDENTIFIER)) {
+            throw Exception("parseAssignment(): Expected identifier, got ${tokens[curIdx].type}")
+        }
+
+        val identifier = parseIdentifier()
+        when (identifier) {
+            is AstId.Data -> { }
+            is AstId.EOF -> return AstAssignment.EOF
+            else -> { throw Exception("do cleanup in parseAssignment()") }
+        }
+
+        parseEquals()
+
+        val expression = parseExpression()
+        when (expression) {
+            is AstExpr.Data -> {}
+            is AstExpr.EOF -> return AstAssignment.EOF
+            else -> throw Exception("parseAssignment(): do cleanup from expression failure")
+        }
+
+        return AstAssignment.Data(identifier, expression)
     }
 
     private fun parseFunctionDeclaration(): AstFunctionDeclaration {
@@ -109,10 +144,11 @@ class Parser(
         }
 
         consume()
+        var params: AstParam = AstParam.None
 
         if (notMatch(LexTokenType.LEX_TOKEN_CLOSE_BRACKET)) {
             // means we have function params as: '(' SOME_TOKEN
-            parseParams()
+            params = parseParams()
         }
 
         if (notMatch(LexTokenType.LEX_TOKEN_CLOSE_BRACKET)) {
@@ -126,7 +162,7 @@ class Parser(
                 AstFunctionDeclaration.Data(
                     AstType.INT,
                     id,
-                    emptyList(),
+                    params,
                     body
                 )
             }
@@ -204,7 +240,7 @@ class Parser(
         val type = parseType()
         when (type) {
             AstType.ERROR -> return AstParamTail.Error
-            else -> consume()
+            else -> { }
         }
 
         val identifier = parseIdentifier()
@@ -266,11 +302,13 @@ class Parser(
 
     private fun parseBody(): AstBody {
         // need number of lines
-        val numLines = 0
-        val lines: MutableList<AstLine<*>> = mutableListOf()
+        val lines: MutableList<AstLine> = mutableListOf()
 
         if (match(LexTokenType.LEX_TOKEN_OPEN_SCOPE)) {
+            val curType = cur().type
+            val numLines = (cur() as LexToken.PunctuatorToken.OpenScopeToken).numLines
             consume()
+
             for (i in 1..numLines) { lines.add(parseLine()) }
         }
 
