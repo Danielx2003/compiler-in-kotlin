@@ -1,0 +1,360 @@
+package ir
+
+import org.example.ir.Ir
+import org.example.ir.IrItem
+import org.example.ir.IrOp
+import org.example.ir.IrTerm
+import org.example.parser.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.TestFactory
+
+class IrAcceptanceTest {
+
+    @TestFactory
+    fun irTests() = cases.map { case ->
+        DynamicTest.dynamicTest(case.name) {
+            val result = Ir().generate(case.source)
+            assertEquals(case.expected, result)
+        }
+    }
+
+}
+
+data class IrTestCase(
+    val name: String,
+    val source: List<AstLine>,
+    val expected: List<IrItem>
+)
+
+private val cases = listOf(
+    IrTestCase(
+        // "int y = 1 + 2;",
+        name = "simple variable declaration to constant",
+        source = listOf(
+            AstLine.Data(
+                AstVariableDeclaration(
+                    type = AstType.INT,
+                    id = AstId.Data("y"),
+                    expr = AstExpr.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstExprTail.Data(
+                            AstOpType.AstOpAdd,
+                            AstTerm.Data(AstConstant.Data(2)),
+                            AstExprTail.EndOfTail
+                        )
+                    )
+                )
+            ),
+        ),
+        expected = listOf(
+            IrItem(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Constant(1),
+                right = IrTerm.Constant(2),
+                op = IrOp.Add,
+            ),
+            IrItem(
+                lhs = IrTerm.Identifier("y"),
+                left = IrTerm.Temp(0),
+                right = IrTerm.None,
+                op = IrOp.None
+            )
+        )
+    ),
+    IrTestCase(
+        // "int x = 1; if (x == 5) { int y = 1; }",
+        name = "if condition with equiv",
+        source = listOf(
+            AstLine.Data(
+                AstVariableDeclaration(
+                    type = AstType.INT,
+                    id = AstId.Data("x"),
+                    expr = AstExpr.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstExprTail.EndOfTail
+                        )
+                    )
+                ),
+            AstLine.Data(
+                AstIfStmt(
+                    AstCondition(
+                        AstTerm.Data(AstId.Data("x")),
+                        AstTerm.Data(AstConstant.Data(5)),
+                        AstOpType.AstOpEquiv
+                    ),
+                    AstBody.Data(listOf(
+                        AstLine.Data(
+                            AstVariableDeclaration(
+                                AstType.INT,
+                                AstId.Data("y"),
+                                AstExpr.Data(AstTerm.Data(AstConstant.Data(1)), AstExprTail.EndOfTail)
+                            )
+                        )
+                    ))
+                )
+            )
+        ),
+        expected = listOf(
+            IrItem(
+                lhs = IrTerm.Identifier("x"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Identifier("x"),
+                right = IrTerm.Constant(5),
+                op = IrOp.Equiv,
+            ),
+            IrItem(
+                lhs = IrTerm.Identifier("y"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem(
+                lhs = IrTerm.IfZ,
+                left = IrTerm.Temp(0),
+                right = IrTerm.Label(0),
+                op = IrOp.GoTo
+            ),
+        )
+    ),
+    IrTestCase(
+        // "int x = 1 + 2 + 3 + 4",
+        name = "variable declaration with expr tail",
+        source = listOf(
+            AstLine.Data(
+                AstVariableDeclaration(
+                    type = AstType.INT,
+                    id = AstId.Data("x"),
+                    expr = AstExpr.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstExprTail.Data(
+                            op = AstOpType.AstOpAdd,
+                            term = AstTerm.Data(AstConstant.Data(2)),
+                            next = AstExprTail.Data(
+                                op = AstOpType.AstOpAdd,
+                                term = AstTerm.Data(AstConstant.Data(3)),
+                                next =  AstExprTail.Data(
+                                    op = AstOpType.AstOpAdd,
+                                    term = AstTerm.Data(AstConstant.Data(4)),
+                                    next = AstExprTail.EndOfTail
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+        expected = listOf(
+            IrItem(
+                IrTerm.Temp(0),
+                IrTerm.Constant(3),
+                IrTerm.Constant(4),
+                IrOp.Add
+            ),
+            IrItem(
+                IrTerm.Temp(1),
+                IrTerm.Constant(2),
+                IrTerm.Temp(0),
+                IrOp.Add
+            ),
+            IrItem(
+                IrTerm.Temp(2),
+                IrTerm.Constant(1),
+                IrTerm.Temp(1),
+                IrOp.Add
+            ),
+            IrItem(
+                IrTerm.Identifier("x"),
+                IrTerm.Temp(2),
+                IrTerm.None,
+                IrOp.None
+            )
+        )
+
+    ),
+    /*
+    IrTestCase(
+        // "void add(int x, int y) { int z = 1; }",
+        name = "function declaration",
+        source = listOf(
+            AstLine.Data<AstFunctionDeclaration>(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.VOID,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data<AstVariableDeclaration>(
+                                AstVariableDeclaration(
+                                    type = AstType.INT,
+                                    id = AstId.Data("z"),
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(1)),
+                                        tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+        expected = true
+    ),
+    IrTestCase(
+        // "void add(int x, int y) { int z = 1; int a = 2; }",
+        name = "function declaration body with multiple lines",
+        source = listOf(
+            AstLine.Data<AstFunctionDeclaration>(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.VOID,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data<AstVariableDeclaration>(
+                                AstVariableDeclaration(
+                                    type = AstType.INT,
+                                    id = AstId.Data("z"),
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(1)),
+                                        tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            ),
+                            AstLine.Data<AstVariableDeclaration>(
+                                AstVariableDeclaration(
+                                    type = AstType.INT,
+                                    id = AstId.Data("a"),
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(2)),
+                                        tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+        expected = true
+    ),
+    IrTestCase(
+        // "int add(int x, int y) { int z = 12; return z + y; }",
+        name = "function declaration with return type using resolved identifiers",
+        source = listOf(
+            AstLine.Data<AstFunctionDeclaration>(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.INT,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data<AstVariableDeclaration>(
+                                AstVariableDeclaration(
+                                    type = AstType.INT,
+                                    id = AstId.Data("z"),
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(12)),
+                                        tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            ),
+                            AstLine.Data<AstReturn>(
+                                AstReturn(
+                                    AstExpr.Data(
+                                        term = AstTerm.Data<AstId>(AstId.Data("z")),
+                                        tail = AstExprTail.Data(
+                                            op = AstOpType.AstOpAdd,
+                                            term = AstTerm.Data<AstId>(AstId.Data("y")),
+                                            next = AstExprTail.EndOfTail
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+        expected = true
+    ),
+    IrTestCase(
+        // "int z = 12; int add(int x, int y) { return z + y; }",
+        name = "can use variable in parent scope inside function body",
+        source = listOf(
+            AstLine.Data<AstVariableDeclaration>(
+                AstVariableDeclaration(
+                    type = AstType.INT,
+                    id = AstId.Data("z"),
+                    expr = AstExpr.Data(
+                        term = AstTerm.Data<AstConstant>(AstConstant.Data(12)),
+                        tail = AstExprTail.EndOfTail
+                    )
+                )
+            ),
+            AstLine.Data<AstFunctionDeclaration>(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.INT,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data<AstReturn>(
+                                AstReturn(
+                                    AstExpr.Data(
+                                        term = AstTerm.Data<AstId>(AstId.Data("z")),
+                                        tail = AstExprTail.Data(
+                                            op = AstOpType.AstOpAdd,
+                                            term = AstTerm.Data<AstId>(AstId.Data("y")),
+                                            next = AstExprTail.EndOfTail
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+        expected = true
+    ),
+     */
+)
