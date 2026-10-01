@@ -175,12 +175,11 @@ private val cases = listOf(
         )
 
     ),
-    /*
     IrTestCase(
         // "void add(int x, int y) { int z = 1; }",
         name = "function declaration",
         source = listOf(
-            AstLine.Data<AstFunctionDeclaration>(
+            AstLine.Data(
                 AstFunctionDeclaration.Data(
                     returnType = AstType.VOID,
                     id = AstId.Data("add"),
@@ -195,12 +194,12 @@ private val cases = listOf(
                     ),
                     body = AstBody.Data(
                         lines = listOf(
-                            AstLine.Data<AstVariableDeclaration>(
+                            AstLine.Data(
                                 AstVariableDeclaration(
                                     type = AstType.INT,
                                     id = AstId.Data("z"),
                                     expr = AstExpr.Data(
-                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(1)),
+                                        term = AstTerm.Data(AstConstant.Data(1)),
                                         tail = AstExprTail.EndOfTail
                                     )
                                 )
@@ -210,13 +209,29 @@ private val cases = listOf(
                 )
             )
         ),
-        expected = true
+        expected = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                IrTerm.Identifier("z"),
+                IrTerm.Constant(1),
+                IrTerm.None,
+                IrOp.None
+            )
+        )
     ),
     IrTestCase(
         // "void add(int x, int y) { int z = 1; int a = 2; }",
         name = "function declaration body with multiple lines",
         source = listOf(
-            AstLine.Data<AstFunctionDeclaration>(
+            AstLine.Data(
                 AstFunctionDeclaration.Data(
                     returnType = AstType.VOID,
                     id = AstId.Data("add"),
@@ -231,22 +246,22 @@ private val cases = listOf(
                     ),
                     body = AstBody.Data(
                         lines = listOf(
-                            AstLine.Data<AstVariableDeclaration>(
+                            AstLine.Data(
                                 AstVariableDeclaration(
                                     type = AstType.INT,
                                     id = AstId.Data("z"),
                                     expr = AstExpr.Data(
-                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(1)),
+                                        term = AstTerm.Data(AstConstant.Data(1)),
                                         tail = AstExprTail.EndOfTail
                                     )
                                 )
                             ),
-                            AstLine.Data<AstVariableDeclaration>(
+                            AstLine.Data(
                                 AstVariableDeclaration(
                                     type = AstType.INT,
                                     id = AstId.Data("a"),
                                     expr = AstExpr.Data(
-                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(2)),
+                                        term = AstTerm.Data(AstConstant.Data(2)),
                                         tail = AstExprTail.EndOfTail
                                     )
                                 )
@@ -256,13 +271,35 @@ private val cases = listOf(
                 )
             )
         ),
-        expected = true
+        expected = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                IrTerm.Identifier("z"),
+                IrTerm.Constant(1),
+                IrTerm.None,
+                IrOp.None
+            ),
+            IrItem.Assign(
+                IrTerm.Identifier("a"),
+                IrTerm.Constant(2),
+                IrTerm.None,
+                IrOp.None
+            )
+        )
     ),
     IrTestCase(
         // "int add(int x, int y) { int z = 12; return z + y; }",
         name = "function declaration with return type using resolved identifiers",
         source = listOf(
-            AstLine.Data<AstFunctionDeclaration>(
+            AstLine.Data(
                 AstFunctionDeclaration.Data(
                     returnType = AstType.INT,
                     id = AstId.Data("add"),
@@ -277,23 +314,23 @@ private val cases = listOf(
                     ),
                     body = AstBody.Data(
                         lines = listOf(
-                            AstLine.Data<AstVariableDeclaration>(
+                            AstLine.Data(
                                 AstVariableDeclaration(
                                     type = AstType.INT,
                                     id = AstId.Data("z"),
                                     expr = AstExpr.Data(
-                                        term = AstTerm.Data<AstConstant>(AstConstant.Data(12)),
+                                        term = AstTerm.Data(AstConstant.Data(12)),
                                         tail = AstExprTail.EndOfTail
                                     )
                                 )
                             ),
-                            AstLine.Data<AstReturn>(
+                            AstLine.Data(
                                 AstReturn(
                                     AstExpr.Data(
-                                        term = AstTerm.Data<AstId>(AstId.Data("z")),
+                                        term = AstTerm.Data(AstId.Data("z")),
                                         tail = AstExprTail.Data(
                                             op = AstOpType.AstOpAdd,
-                                            term = AstTerm.Data<AstId>(AstId.Data("y")),
+                                            term = AstTerm.Data(AstId.Data("y")),
                                             next = AstExprTail.EndOfTail
                                         )
                                     )
@@ -304,7 +341,34 @@ private val cases = listOf(
                 )
             )
         ),
-        expected = true
+        expected = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                IrTerm.Identifier("z"),
+                IrTerm.Constant(12),
+                IrTerm.None,
+                IrOp.None
+            ),
+            IrItem.Assign(
+                IrTerm.Temp(0),
+                IrTerm.Identifier("z"),
+                IrTerm.Identifier("y"),
+                IrOp.Add
+            ),
+            IrItem.Return(
+                IrTerm.Temp(0),
+                IrTerm.None,
+                IrOp.None
+            )
+        )
     ),
     IrTestCase(
         // "int z = 12; int add(int x, int y) { return z + y; }",
@@ -352,7 +416,33 @@ private val cases = listOf(
                 )
             )
         ),
-        expected = true
+        expected = listOf(
+            IrItem.Assign(
+                IrTerm.Identifier("z"),
+                IrTerm.Constant(12),
+                IrTerm.None,
+                IrOp.None
+            ),
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                IrTerm.Temp(0),
+                IrTerm.Identifier("z"),
+                IrTerm.Identifier("y"),
+                IrOp.Add
+            ),
+            IrItem.Return(
+                IrTerm.Temp(0),
+                IrTerm.None,
+                IrOp.None
+            )
+        )
     ),
-     */
 )

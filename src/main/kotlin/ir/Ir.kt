@@ -21,7 +21,58 @@ class Ir {
         when (line.value) {
             is AstVariableDeclaration -> irVariableDeclaration(line.value)
             is AstIfStmt -> irIfStatement(line.value)
+            is AstFunctionDeclaration -> irFunctionDeclaration(line.value)
+            is AstReturn -> irReturn(line.value)
             else -> throw Exception("ir line does not handle ${line.value::class}")
+        }
+    }
+
+    private fun irReturn(ret: AstReturn) {
+        val exprTerm = irExpression(ret.expr)
+
+        val item = IrItem.Return(
+            exprTerm,
+            IrTerm.None,
+            IrOp.None
+        )
+        items.add(item)
+    }
+
+    private fun irFunctionDeclaration(function: AstFunctionDeclaration) {
+        function as AstFunctionDeclaration.Data
+
+        val name = IrItem.FunctionName(function.id.toIr())
+        items.add(name)
+
+        val paramsItem = IrItem.Params(
+            paramIdsOf(function.params).map { it.toIr() }
+        )
+
+        items.add(paramsItem)
+
+        function.body as AstBody.Data
+        function.body.lines.forEach { irLine(it) }
+    }
+
+    private fun paramIdsOf(params: AstParam): List<AstId> {
+        if (params is AstParam.None) return emptyList()
+
+        params as AstParam.Data
+
+        return buildList {
+            add(params.id)
+            addAll(paramTailIdsOf(params.tail))
+        }
+    }
+
+    private fun paramTailIdsOf(tail: AstParamTail): List<AstId> {
+        if (tail is AstParamTail.None) return emptyList()
+
+        tail as AstParamTail.Data
+
+        return buildList {
+            add(tail.id)
+            addAll(paramTailIdsOf(tail.next))
         }
     }
 
