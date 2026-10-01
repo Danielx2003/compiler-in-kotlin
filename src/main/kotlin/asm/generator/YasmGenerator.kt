@@ -1,0 +1,117 @@
+package org.example.asm.generator
+
+import org.example.ir.IrItem
+import org.example.ir.IrOp
+import org.example.ir.IrTerm
+import java.io.File
+
+class YasmGenerator: AsmGenerator {
+
+    private var offset: Int = 8
+    private val offsets: MutableMap<Any, Int> = mutableMapOf()
+    private var file = File("output.asm")
+
+    override fun generate(ir: List<IrItem>): String {
+        file.writeText("""
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+        """.trimIndent())
+
+        ir.forEach { generateItem(it) }
+        return file.readText()
+    }
+
+    private fun generateItem(item: IrItem) {
+        when (item) {
+            is IrItem.Assign -> generateAssign(item)
+            else -> throw Exception("unknown item type $item")
+        }
+    }
+
+    private fun generateAssign(item: IrItem.Assign) {
+        when (item.op) {
+            IrOp.None -> {
+                createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.left)
+                registerTerm(item.lhs)
+                createInstructionTermRegister(YasmInstruction.MOV, item.lhs, YasmRegister.RAX)
+            }
+            IrOp.Add -> {
+                createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.right)
+                createInstructionRegisterTerm(YasmInstruction.ADD, YasmRegister.RAX, item.left)
+                registerTerm(item.lhs)
+                createInstructionTermRegister(YasmInstruction.MOV, item.lhs, YasmRegister.RAX)
+            }
+
+            IrOp.Equiv -> {
+                createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.right)
+                createInstructionRegisterTerm(YasmInstruction.CMP, YasmRegister.RAX, item.left)
+            }
+            else -> {}
+        }
+
+    }
+
+    private fun registerTerm(term: IrTerm) {
+        when (term) {
+            is IrTerm.Temp -> {
+                if (!offsets.containsKey(term.value))
+                offsets[term.value] = offset
+                offset += 8
+            }
+            is IrTerm.Identifier -> {
+                if (!offsets.containsKey(term.value))
+                offsets[term.value] = offset
+                offset += 8
+            }
+            else -> {}
+        }
+    }
+
+    private fun createInstructionRegisterTerm(
+        instruction: YasmInstruction,
+        register: YasmRegister,
+        term: IrTerm
+    ) {
+        file.appendText("\n${instruction.value} ${register.value}, ${termToRegister(term)}")
+    }
+
+    private fun createInstructionTermRegister(
+        instruction: YasmInstruction,
+        term: IrTerm,
+        register: YasmRegister,
+    ) {
+        file.appendText("\n${instruction.value} ${termToRegister(term)}, ${register.value}")
+    }
+
+    private fun termToRegister(term: IrTerm): String {
+        return when (term) {
+            is IrTerm.Identifier -> "[rsp-${offsets[term.value]}]"
+            is IrTerm.Temp -> "[rsp-${offsets[term.value]}"
+            is IrTerm.Constant -> "${term.value}"
+            else -> throw Exception("unknown term type $term")
+        }
+    }
+}
+
+enum class YasmInstruction(val value: String) {
+    MOV("mov"),
+    ADD("add"),
+    CMP("cmp"),
+    NULL("");
+}
+
+enum class YasmRegister(val value: String) {
+    NULL(""),
+    RAX("rax"),
+    RDI("rdi"),
+    RSI("rsi"),
+    RDX("rdx"),
+    RCX("rcx"),
+    R8("r8"),
+    R9("r9")
+}
