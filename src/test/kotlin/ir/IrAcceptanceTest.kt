@@ -48,13 +48,13 @@ private val cases = listOf(
             ),
         ),
         expected = listOf(
-            IrItem(
+            IrItem.Assign(
                 lhs = IrTerm.Temp(0),
                 left = IrTerm.Constant(1),
                 right = IrTerm.Constant(2),
                 op = IrOp.Add,
             ),
-            IrItem(
+            IrItem.Assign(
                 lhs = IrTerm.Identifier("y"),
                 left = IrTerm.Temp(0),
                 right = IrTerm.None,
@@ -96,29 +96,27 @@ private val cases = listOf(
             )
         ),
         expected = listOf(
-            IrItem(
+            IrItem.Assign(
                 lhs = IrTerm.Identifier("x"),
                 left = IrTerm.Constant(1),
                 right = IrTerm.None,
                 op = IrOp.None
             ),
-            IrItem(
+            IrItem.Assign(
                 lhs = IrTerm.Temp(0),
                 left = IrTerm.Identifier("x"),
                 right = IrTerm.Constant(5),
                 op = IrOp.Equiv,
             ),
-            IrItem(
+            IrItem.Assign(
                 lhs = IrTerm.Identifier("y"),
                 left = IrTerm.Constant(1),
                 right = IrTerm.None,
                 op = IrOp.None
             ),
-            IrItem(
-                lhs = IrTerm.IfZ,
+            IrItem.Jump(
                 left = IrTerm.Temp(0),
                 right = IrTerm.Label(0),
-                op = IrOp.GoTo
             ),
         )
     ),
@@ -150,25 +148,25 @@ private val cases = listOf(
             )
         ),
         expected = listOf(
-            IrItem(
+            IrItem.Assign(
                 IrTerm.Temp(0),
                 IrTerm.Constant(3),
                 IrTerm.Constant(4),
                 IrOp.Add
             ),
-            IrItem(
+            IrItem.Assign(
                 IrTerm.Temp(1),
                 IrTerm.Constant(2),
                 IrTerm.Temp(0),
                 IrOp.Add
             ),
-            IrItem(
+            IrItem.Assign(
                 IrTerm.Temp(2),
                 IrTerm.Constant(1),
                 IrTerm.Temp(1),
                 IrOp.Add
             ),
-            IrItem(
+            IrItem.Assign(
                 IrTerm.Identifier("x"),
                 IrTerm.Temp(2),
                 IrTerm.None,

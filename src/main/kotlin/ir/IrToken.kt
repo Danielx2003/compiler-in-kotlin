@@ -1,11 +1,41 @@
 package org.example.ir
 
-data class IrItem(
-    val lhs: IrTerm,
-    val left: IrTerm,
-    val right: IrTerm,
-    val op: IrOp
-)
+sealed interface IrItem {
+
+    data class Assign(
+        val lhs: IrTerm,
+        val left: IrTerm,
+        val right: IrTerm,
+        val op: IrOp
+    ): IrItem
+
+    data class Conditional(
+        val left: IrTerm,
+        val right: IrTerm,
+        val op: IrOp
+    ): IrItem
+
+    data class Return(
+        val left: IrTerm,
+        val right: IrTerm,
+        val op: IrOp
+    ): IrItem
+
+    data class FunctionName(
+        val name: IrTerm
+    ): IrItem
+
+    data class Params(
+        val params: List<IrTerm>
+    ): IrItem
+
+    data class Jump(
+        val left: IrTerm,
+        val right: IrTerm.Label
+    ): IrItem
+}
+
+
 
 enum class IrOp {
     Add,
@@ -24,6 +54,6 @@ sealed interface IrTerm {
     data class Constant(val value: Int): IrTerm
     data class Identifier(val value: String): IrTerm
     data class Label(val value: Int): IrTerm
-    object IfZ: IrTerm
+    data class FunctionName(val value: String): IrTerm // Just a named Label
     object None: IrTerm
 }

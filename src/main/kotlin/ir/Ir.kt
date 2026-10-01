@@ -33,11 +33,9 @@ class Ir {
         ifStatement.body as AstBody.Data
         ifStatement.body.lines.forEach { irLine(it) }
 
-        val item = IrItem(
-            lhs = IrTerm.IfZ,
+        val item = IrItem.Jump(
             left = conditionTemp,
             right = label,
-            op = IrOp.GoTo
         )
         items.add(item)
 
@@ -46,7 +44,8 @@ class Ir {
 
     private fun irCondition(condition: AstCondition): IrTerm {
         val localTemp = IrTerm.Temp(temp++)
-        val item = IrItem(
+
+        val item = IrItem.Assign(
             localTemp,
             condition.leftTerm.toIr(),
             condition.rightTerm.toIr(),
@@ -60,8 +59,8 @@ class Ir {
     private fun irVariableDeclaration(variable: AstVariableDeclaration) {
         val exprTerm = irExpression(variable.expr)
 
-        val item = IrItem(
-            IrTerm.Identifier((variable.id as AstId.Data).text),
+        val item = IrItem.Assign(
+            variable.id.toIr(),
             exprTerm,
             IrTerm.None,
             IrOp.None
@@ -76,7 +75,7 @@ class Ir {
         if (expr.tail != AstExprTail.EndOfTail) {
             val tailTemp = irExpressionTail(expr.tail)
             val localTemp = IrTerm.Temp(temp++)
-            val item = IrItem(
+            val item = IrItem.Assign(
                 localTemp,
                 expr.term.toIr(),
                 tailTemp,
@@ -103,7 +102,7 @@ class Ir {
 
         val tempVariable = IrTerm.Temp(temp++)
 
-        val item = IrItem(
+        val item = IrItem.Assign(
             tempVariable,
             tail.term.toIr(),
             tailTerm,
@@ -154,4 +153,6 @@ class Ir {
             AstOpType.AstOpAdd -> IrOp.Add
         }
     }
+
+    private fun AstId.toIr() = IrTerm.Identifier((this as AstId.Data).text)
 }
