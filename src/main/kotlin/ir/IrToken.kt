@@ -22,7 +22,7 @@ sealed interface IrItem {
     ): IrItem
 
     data class FunctionName(
-        val name: IrTerm
+        val name: IrTerm.Identifier
     ): IrItem
 
     data class Params(
