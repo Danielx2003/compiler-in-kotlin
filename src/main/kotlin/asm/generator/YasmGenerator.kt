@@ -106,7 +106,7 @@ class YasmGenerator: AsmGenerator {
     private fun termToRegister(term: IrTerm): String {
         return when (term) {
             is IrTerm.Identifier -> "[rsp-${offsets[term.value]}]"
-            is IrTerm.Temp -> "[rsp-${offsets[term.value]}"
+            is IrTerm.Temp -> "[rsp-${offsets[term.value]}]"
             is IrTerm.Constant -> "${term.value}"
             is IrTerm.Label -> "L${term.value}"
             else -> throw Exception("unknown term type $term")
