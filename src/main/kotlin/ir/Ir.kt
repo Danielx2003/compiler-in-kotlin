@@ -81,14 +81,14 @@ class Ir {
 
         val label = IrTerm.Label(label++)
 
-        ifStatement.body as AstBody.Data
-        ifStatement.body.lines.forEach { irLine(it) }
-
         val item = IrItem.Jump(
             left = conditionTemp,
             right = label,
         )
         items.add(item)
+
+        ifStatement.body as AstBody.Data
+        ifStatement.body.lines.forEach { irLine(it) }
 
         irCreateIf(conditionTemp, label)
     }

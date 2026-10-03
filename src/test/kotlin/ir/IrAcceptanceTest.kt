@@ -108,15 +108,15 @@ private val cases = listOf(
                 right = IrTerm.Constant(5),
                 op = IrOp.Equiv,
             ),
+            IrItem.Jump(
+                left = IrTerm.Temp(0),
+                right = IrTerm.Label(0),
+            ),
             IrItem.Assign(
                 lhs = IrTerm.Identifier("y"),
                 left = IrTerm.Constant(1),
                 right = IrTerm.None,
                 op = IrOp.None
-            ),
-            IrItem.Jump(
-                left = IrTerm.Temp(0),
-                right = IrTerm.Label(0),
             ),
         )
     ),
