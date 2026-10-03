@@ -23,14 +23,47 @@ class Ir {
             is AstIfStmt -> irIfStatement(line.value)
             is AstFunctionDeclaration -> irFunctionDeclaration(line.value)
             is AstReturn -> irReturn(line.value)
+            is AstFuncCall -> irFunctionCall(line.value)
             else -> throw Exception("ir line does not handle ${line.value::class}")
+        }
+    }
+
+    private fun irFunctionCall(call: AstFuncCall) {
+        items.add(IrItem.Args(
+            argsIdsOf(call.args).map { it.toIr() }
+        ))
+
+        items.add(IrItem.FunctionCall(
+            name = call.id.toIr()
+        ))
+    }
+
+    private fun argsIdsOf(args: AstArg): List<AstTerm> {
+        if (args is AstArg.None) return emptyList()
+
+        args as AstArg.Data
+
+        return buildList {
+            add(args.term)
+            addAll(argTailIdsOf(args.tail))
+        }
+    }
+
+    private fun argTailIdsOf(tail: AstArgTail): List<AstTerm> {
+        if (tail is AstArgTail.None) return emptyList()
+
+        tail as AstArgTail.Data
+
+        return buildList {
+            add(tail.term)
+            addAll(argTailIdsOf(tail.next))
         }
     }
 
     private fun irReturn(ret: AstReturn) {
         val exprTerm = irExpression(ret.expr)
 
-        val item = IrItem.Return(
+        val item = IrItem.Return.Data(
             exprTerm,
             IrTerm.None,
             IrOp.None
@@ -52,6 +85,9 @@ class Ir {
 
         function.body as AstBody.Data
         function.body.lines.forEach { irLine(it) }
+
+        if (function.returnType == AstType.VOID)
+            items.add(IrItem.Return.Void)
     }
 
     private fun paramIdsOf(params: AstParam): List<AstId> {

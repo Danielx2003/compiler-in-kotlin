@@ -15,11 +15,15 @@ sealed interface IrItem {
         val op: IrOp
     ): IrItem
 
-    data class Return(
-        val left: IrTerm,
-        val right: IrTerm,
-        val op: IrOp
-    ): IrItem
+    sealed interface Return: IrItem {
+        data class Data(
+            val left: IrTerm,
+            val right: IrTerm,
+            val op: IrOp
+        ): Return
+
+        object Void: Return
+    }
 
     data class FunctionName(
         val name: IrTerm.Identifier
@@ -36,6 +40,14 @@ sealed interface IrItem {
 
     data class Label(
         val value: IrTerm.Label
+    ): IrItem
+
+    data class FunctionCall(
+        val name: IrTerm.Identifier,
+    ): IrItem
+
+    data class Args(
+        val args: List<IrTerm>
     ): IrItem
 }
 

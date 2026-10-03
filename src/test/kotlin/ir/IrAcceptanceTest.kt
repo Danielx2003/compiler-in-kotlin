@@ -227,7 +227,8 @@ private val cases = listOf(
                 IrTerm.Constant(1),
                 IrTerm.None,
                 IrOp.None
-            )
+            ),
+            IrItem.Return.Void
         )
     ),
     IrTestCase(
@@ -295,7 +296,8 @@ private val cases = listOf(
                 IrTerm.Constant(2),
                 IrTerm.None,
                 IrOp.None
-            )
+            ),
+            IrItem.Return.Void
         )
     ),
     IrTestCase(
@@ -366,7 +368,7 @@ private val cases = listOf(
                 IrTerm.Identifier("y"),
                 IrOp.Add
             ),
-            IrItem.Return(
+            IrItem.Return.Data(
                 IrTerm.Temp(0),
                 IrTerm.None,
                 IrOp.None
@@ -441,11 +443,181 @@ private val cases = listOf(
                 IrTerm.Identifier("y"),
                 IrOp.Add
             ),
-            IrItem.Return(
+            IrItem.Return.Data(
                 IrTerm.Temp(0),
                 IrTerm.None,
                 IrOp.None
             )
         )
     ),
+    IrTestCase(
+        name = "call function with constant parameters",
+        /*
+            int add(int x, int y) {
+                return x + y;
+            }
+            add(1, 2);
+         */
+        source = listOf(
+            AstLine.Data(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.INT,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data(
+                                AstReturn(
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data(
+                                            AstId.Data("x")
+                                        ),
+                                        tail = AstExprTail.Data(
+                                            term = AstTerm.Data(
+                                                AstId.Data("y")
+                                            ),
+                                            op = AstOpType.AstOpAdd,
+                                            next = AstExprTail.EndOfTail
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            ),
+            AstLine.Data(
+                AstFuncCall(
+                    id = AstId.Data("add"),
+                    args = AstArg.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstArgTail.Data(
+                            term = AstTerm.Data(AstConstant.Data(2)),
+                            next = AstArgTail.None
+                        )
+                    )
+                )
+            )
+        ),
+        expected = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Identifier("x"),
+                right = IrTerm.Identifier("y"),
+                op = IrOp.Add
+            ),
+            IrItem.Return.Data(
+                IrTerm.Temp(0),
+                IrTerm.None,
+                IrOp.None
+            ),
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(1),
+                    IrTerm.Constant(2),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add"),
+            ),
+        )
+    ),
+    IrTestCase(
+        name = "no function return statement still emits a return item",
+        /*
+            void add(int x, int y) {
+                int z = 1;
+            }
+            add(1, 2);
+         */
+        source = listOf(
+            AstLine.Data(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.VOID,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data(
+                                AstVariableDeclaration(
+                                    type = AstType.INT,
+                                    id = AstId.Data("z"),
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data(
+                                            AstConstant.Data(1)
+                                        ),
+                                        tail = AstExprTail.EndOfTail
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            ),
+            AstLine.Data(
+                AstFuncCall(
+                    id = AstId.Data("add"),
+                    args = AstArg.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstArgTail.Data(
+                            term = AstTerm.Data(AstConstant.Data(2)),
+                            next = AstArgTail.None
+                        )
+                    )
+                )
+            )
+        ),
+        expected = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("z"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Return.Void,
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(1),
+                    IrTerm.Constant(2),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add"),
+            ),
+        )
+    )
 )
