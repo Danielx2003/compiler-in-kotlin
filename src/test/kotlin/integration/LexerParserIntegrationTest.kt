@@ -230,4 +230,62 @@ private val cases = listOf(
             )
         )
     ),
+    ParserTestCase(
+        name = "call function with constant parameters",
+        source = """
+            void add(int x, int y) {
+                return x + y;
+            }
+            add(1, 2);
+        """.trimIndent(),
+        expected = listOf(
+            AstLine.Data(
+                AstFunctionDeclaration.Data(
+                    returnType = AstType.VOID,
+                    id = AstId.Data("add"),
+                    params = AstParam.Data(
+                        type = AstType.INT,
+                        id = AstId.Data("x"),
+                        tail = AstParamTail.Data(
+                            type = AstType.INT,
+                            id = AstId.Data("y"),
+                            next = AstParamTail.None
+                        )
+                    ),
+                    body = AstBody.Data(
+                        lines = listOf(
+                            AstLine.Data(
+                                AstReturn(
+                                    expr = AstExpr.Data(
+                                        term = AstTerm.Data(
+                                            AstId.Data("x")
+                                        ),
+                                        tail = AstExprTail.Data(
+                                            term = AstTerm.Data(
+                                                AstId.Data("y")
+                                            ),
+                                            op = AstOpType.AstOpAdd,
+                                            next = AstExprTail.EndOfTail
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            ),
+            AstLine.Data(
+                AstFuncCall(
+                    id = AstId.Data("add"),
+                    args = AstArg.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstArgTail.Data(
+                            term = AstTerm.Data(AstConstant.Data(2)),
+                            next = AstArgTail.None
+                        )
+                    )
+                )
+            )
+        )
+    )
 )

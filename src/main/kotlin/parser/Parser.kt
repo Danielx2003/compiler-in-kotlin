@@ -96,6 +96,11 @@ class Parser(
                         parseTerminator()
                         AstLine.Data<AstAssignment>(assignment)
                     }
+                    is LexToken.PunctuatorToken.OpenBracketToken -> {
+                        val funcCall = parseFuncCall()
+                        parseTerminator()
+                        AstLine.Data(funcCall)
+                    }
                     else -> throw Exception("parseLine ID is not implemented")
                 }
             }
