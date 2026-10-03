@@ -8,6 +8,16 @@ import java.io.File
 class YasmGenerator: AsmGenerator {
 
     private var offset: Int = 8
+    private var argRegister: Int = 0
+    private val argRegisters = listOf(
+        YasmRegister.RDI,
+        YasmRegister.RSI,
+        YasmRegister.RDX,
+        YasmRegister.RCX,
+        YasmRegister.R8,
+        YasmRegister.R9
+    )
+
     private val offsets: MutableMap<Any, Int> = mutableMapOf()
     private var file = File("output.asm")
 
@@ -31,8 +41,27 @@ class YasmGenerator: AsmGenerator {
             is IrItem.Assign -> generateAssign(item)
             is IrItem.Jump -> generateConditional(item)
             is IrItem.Label -> generateLabel(item)
+            is IrItem.FunctionName -> generateFunctionName(item)
+            is IrItem.Params -> generateParams(item)
+            is IrItem.Return -> generateReturn(item)
             else -> throw Exception("unknown item type $item")
         }
+    }
+
+    private fun generateReturn(item: IrItem.Return) {
+        createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.left)
+        createReturn()
+    }
+
+    private fun generateParams(item: IrItem.Params) {
+        item.params.forEach { param ->
+            registerTerm(param)
+            createInstructionTermRegister(YasmInstruction.MOV, param, nextFreeRegister())
+        }
+    }
+
+    private fun generateFunctionName(item: IrItem.FunctionName) {
+        createFunctionName(item.name)
     }
 
     private fun generateLabel(item: IrItem.Label) {
@@ -103,6 +132,14 @@ class YasmGenerator: AsmGenerator {
         file.appendText("\nL${label.value}:")
     }
 
+    private fun createFunctionName(name: IrTerm.Identifier) {
+        file.appendText("\n${name.value}:")
+    }
+
+    private fun createReturn() {
+        file.appendText("\nret")
+    }
+
     private fun termToRegister(term: IrTerm): String {
         return when (term) {
             is IrTerm.Identifier -> "[rsp-${offsets[term.value]}]"
@@ -111,6 +148,10 @@ class YasmGenerator: AsmGenerator {
             is IrTerm.Label -> "L${term.value}"
             else -> throw Exception("unknown term type $term")
         }
+    }
+
+    private fun nextFreeRegister(): YasmRegister {
+        return argRegisters[argRegister++]
     }
 }
 

@@ -99,7 +99,6 @@ private val cases = listOf(
             L0:
         """.trimIndent()
     ),
-    /*
     AsmGeneratorTestCase(
         // "int x = 1 + 2 + 3 + 4",
         name = "variable declaration with expr tail",
@@ -129,10 +128,29 @@ private val cases = listOf(
                 IrOp.None
             )
         ),
-        expected = true
+        expected = """
+           global _start
+           section .data
+           section .text
+           _start:
+           push rbp
+           mov rbp, rsp
+           sub rsp, 32
+           mov rax, 4
+           add rax, 3
+           mov [rsp-8], rax
+           mov rax, [rsp-8]
+           add rax, 2
+           mov [rsp-16], rax
+           mov rax, [rsp-16]
+           add rax, 1
+           mov [rsp-24], rax
+           mov rax, [rsp-24]
+           mov [rsp-32], rax
+        """.trimIndent()
     ),
     AsmGeneratorTestCase(
-        // "void add(int x, int y) { int z = 1; }",
+        // "void add(int x, int y) { int z = y; }",
         name = "function declaration",
         source = listOf(
             IrItem.FunctionName(
@@ -146,15 +164,28 @@ private val cases = listOf(
             ),
             IrItem.Assign(
                 IrTerm.Identifier("z"),
-                IrTerm.Constant(1),
+                IrTerm.Identifier("y"),
                 IrTerm.None,
                 IrOp.None
             )
         ),
-        expected = true
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            add:
+            mov [rsp-8], rdi
+            mov [rsp-16], rsi
+            mov rax, [rsp-16]
+            mov [rsp-24], rax
+        """.trimIndent()
     ),
     AsmGeneratorTestCase(
-        // "void add(int x, int y) { int z = 1; int a = 2; }",
+        // "void add(int x, int y) { int z = 1; int a = 12; }",
         name = "function declaration body with multiple lines",
         source = listOf(
             IrItem.FunctionName(
@@ -168,18 +199,33 @@ private val cases = listOf(
             ),
             IrItem.Assign(
                 IrTerm.Identifier("z"),
-                IrTerm.Constant(1),
+                IrTerm.Identifier("y"),
                 IrTerm.None,
                 IrOp.None
             ),
             IrItem.Assign(
                 IrTerm.Identifier("a"),
-                IrTerm.Constant(2),
+                IrTerm.Constant(12),
                 IrTerm.None,
                 IrOp.None
             )
         ),
-        expected = true
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            add:
+            mov [rsp-8], rdi
+            mov [rsp-16], rsi
+            mov rax, [rsp-16]
+            mov [rsp-24], rax
+            mov rax, 12
+            mov [rsp-32], rax
+        """.trimIndent()
     ),
     AsmGeneratorTestCase(
         // "int add(int x, int y) { int z = 12; return z + y; }",
@@ -212,40 +258,24 @@ private val cases = listOf(
                 IrOp.None
             )
         ),
-        expected = true
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            add:
+            mov [rsp-8], rdi
+            mov [rsp-16], rsi
+            mov rax, 12
+            mov [rsp-24], rax
+            mov rax, [rsp-16]
+            add rax, [rsp-24]
+            mov [rsp-32], rax
+            mov rax, [rsp-32]
+            ret
+        """.trimIndent()
     ),
-    AsmGeneratorTestCase(
-        // "int z = 12; int add(int x, int y) { return z + y; }",
-        name = "can use variable in parent scope inside function body",
-        source = listOf(
-            IrItem.Assign(
-                IrTerm.Identifier("z"),
-                IrTerm.Constant(12),
-                IrTerm.None,
-                IrOp.None
-            ),
-            IrItem.FunctionName(
-                name = IrTerm.Identifier("add"),
-            ),
-            IrItem.Params(
-                params = listOf(
-                    IrTerm.Identifier("x"),
-                    IrTerm.Identifier("y"),
-                )
-            ),
-            IrItem.Assign(
-                IrTerm.Temp(0),
-                IrTerm.Identifier("z"),
-                IrTerm.Identifier("y"),
-                IrOp.Add
-            ),
-            IrItem.Return(
-                IrTerm.Temp(0),
-                IrTerm.None,
-                IrOp.None
-            )
-        ),
-        expected = true
-    ),
-     */
 )
