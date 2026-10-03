@@ -252,7 +252,7 @@ private val cases = listOf(
                 IrTerm.Identifier("y"),
                 IrOp.Add
             ),
-            IrItem.Return(
+            IrItem.Return.Data(
                 IrTerm.Temp(0),
                 IrTerm.None,
                 IrOp.None
@@ -278,4 +278,136 @@ private val cases = listOf(
             ret
         """.trimIndent()
     ),
+    AsmGeneratorTestCase(
+        name = "call function with constant parameters",
+        /*
+            void add(int x, int y) {
+                return x + y;
+            }
+            add(1, 2);
+         */
+        source = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Assign(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Identifier("x"),
+                right = IrTerm.Identifier("y"),
+                op = IrOp.Add
+            ),
+            IrItem.Return.Data(
+                IrTerm.Temp(0),
+                IrTerm.None,
+                IrOp.None
+            ),
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(1),
+                    IrTerm.Constant(2),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add")
+            ),
+        ),
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            add:
+            mov [rsp-8], rdi
+            mov [rsp-16], rsi
+            mov rax, [rsp-16]
+            add rax, [rsp-8]
+            mov [rsp-24], rax
+            mov rax, [rsp-24]
+            ret
+            mov rdi, 1
+            mov rsi, 2
+            call add
+        """.trimIndent()
+    ),
+    AsmGeneratorTestCase(
+        name = "call function with constant parameters",
+        /*
+            void add(int x, int y) {
+                add(1, 2);
+            }
+            add(3, 4);
+            add(5, 6);
+         */
+        source = listOf(
+            IrItem.FunctionName(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Params(
+                params = listOf(
+                    IrTerm.Identifier("x"),
+                    IrTerm.Identifier("y"),
+                )
+            ),
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(1),
+                    IrTerm.Constant(2),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add"),
+            ),
+            IrItem.Return.Void,
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(3),
+                    IrTerm.Constant(4),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add")
+            ),
+            IrItem.Args(
+                args = listOf(
+                    IrTerm.Constant(5),
+                    IrTerm.Constant(6),
+                )
+            ),
+            IrItem.FunctionCall(
+                name = IrTerm.Identifier("add")
+            ),
+        ),
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            add:
+            mov [rsp-8], rdi
+            mov [rsp-16], rsi
+            mov rdi, 1
+            mov rsi, 2
+            call add
+            ret
+            mov rdi, 3
+            mov rsi, 4
+            call add
+            mov rdi, 5
+            mov rsi, 6
+            call add
+        """.trimIndent()
+    )
+
 )

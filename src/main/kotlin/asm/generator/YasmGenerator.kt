@@ -44,12 +44,27 @@ class YasmGenerator: AsmGenerator {
             is IrItem.FunctionName -> generateFunctionName(item)
             is IrItem.Params -> generateParams(item)
             is IrItem.Return -> generateReturn(item)
+            is IrItem.Args -> generateFunctionArgs(item)
+            is IrItem.FunctionCall -> generateFunctionCall(item)
             else -> throw Exception("unknown item type $item")
         }
     }
 
+    private fun generateFunctionArgs(item: IrItem.Args) {
+        item.args.forEach {
+            createFunctionArg(it)
+        }
+        argRegister = 0
+    }
+
+    private fun generateFunctionCall(item: IrItem.FunctionCall) {
+        file.appendText("\ncall ${item.name.value}")
+    }
+
     private fun generateReturn(item: IrItem.Return) {
-        createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.left)
+        if (item is IrItem.Return.Data)
+            createInstructionRegisterTerm(YasmInstruction.MOV, YasmRegister.RAX, item.left)
+
         createReturn()
     }
 
@@ -58,6 +73,7 @@ class YasmGenerator: AsmGenerator {
             registerTerm(param)
             createInstructionTermRegister(YasmInstruction.MOV, param, nextFreeRegister())
         }
+        argRegister = 0
     }
 
     private fun generateFunctionName(item: IrItem.FunctionName) {
@@ -138,6 +154,10 @@ class YasmGenerator: AsmGenerator {
 
     private fun createReturn() {
         file.appendText("\nret")
+    }
+
+    private fun createFunctionArg(arg: IrTerm) {
+        createInstructionRegisterTerm(YasmInstruction.MOV, nextFreeRegister(), arg)
     }
 
     private fun termToRegister(term: IrTerm): String {
