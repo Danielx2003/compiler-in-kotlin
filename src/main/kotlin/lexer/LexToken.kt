@@ -20,6 +20,7 @@ enum class LexTokenType {
     LEX_TOKEN_NEW_LINE,
     LEX_TOKEN_COMMA,
     LEX_TOKEN_RETURN,
+    LEX_TOKEN_WHILE,
 }
 
 sealed interface LexToken {
@@ -65,6 +66,10 @@ sealed interface LexToken {
     data class IfToken(val value: String = "if"): LexToken {
         override val type: LexTokenType = LexTokenType.LEX_TOKEN_IF
     }
+    data class WhileToken(val value: String = "while"): LexToken {
+        override val type: LexTokenType = LexTokenType.LEX_TOKEN_WHILE
+    }
+
     data class EquivToken(val value: String = "=="): LexToken {
         override val type: LexTokenType = LexTokenType.LEX_TOKEN_EQUIV
     }
@@ -179,6 +184,7 @@ sealed interface LexToken {
                 "if" -> IfToken()
                 "=" -> EqualToken()
                 "==" -> EquivToken()
+                "while" -> WhileToken()
                 in "0".."9" -> ConstantToken(value)
                 else -> IdentifierToken(value)
             }

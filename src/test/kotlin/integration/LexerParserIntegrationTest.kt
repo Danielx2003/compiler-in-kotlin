@@ -287,5 +287,29 @@ private val cases = listOf(
                 )
             )
         )
-    )
+    ),
+    ParserTestCase(
+        name = "simple while",
+        source = "while (x == 5) { int y = 1; }",
+        expected = listOf(
+            AstLine.Data(
+                AstWhileLoop(
+                    AstCondition(
+                        AstTerm.Data(AstId.Data("x")),
+                        AstTerm.Data(AstConstant.Data(5)),
+                        AstOpType.AstOpEquiv
+                    ),
+                    AstBody.Data(listOf(
+                        AstLine.Data(
+                            AstVariableDeclaration(
+                                AstType.INT,
+                                AstId.Data("y"),
+                                AstExpr.Data(AstTerm.Data(AstConstant.Data(1)), AstExprTail.EndOfTail)
+                            )
+                        )
+                    ))
+                )
+            )
+        )
+    ),
 )

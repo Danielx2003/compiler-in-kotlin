@@ -67,7 +67,7 @@ private val cases = listOf(
                 right = IrTerm.Constant(2),
                 op = IrOp.Equiv,
             ),
-            IrItem.Jump(
+            IrItem.Jump.NotEqual(
                 left = IrTerm.Temp(0),
                 right = IrTerm.Label(0),
             ),
@@ -408,6 +408,59 @@ private val cases = listOf(
             mov rsi, 6
             call add
         """.trimIndent()
-    )
-
+    ),
+    AsmGeneratorTestCase(
+        // "int x = 1; while (x == 2) { int y = 3; }",
+        name = "while condition with equiv",
+        source =  listOf(
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("x"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Label(IrTerm.Label(0)),
+            IrItem.Assign(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Identifier("x"),
+                right = IrTerm.Constant(2),
+                op = IrOp.Equiv,
+            ),
+            IrItem.Jump.NotEqual(
+                left = IrTerm.Temp(0),
+                right = IrTerm.Label(1),
+            ),
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("y"),
+                left = IrTerm.Constant(3),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Jump.Unconditional(
+                to = IrTerm.Label(0)
+            ),
+            IrItem.Label(
+                IrTerm.Label(1)
+            )
+        ),
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            mov rax, 1
+            mov [rsp-8], rax
+            L0:
+            mov rax, 2
+            cmp rax, [rsp-8]
+            jne L1
+            mov rax, 3
+            mov [rsp-16], rax
+            jmp L0
+            L1:
+        """.trimIndent()
+    ),
 )

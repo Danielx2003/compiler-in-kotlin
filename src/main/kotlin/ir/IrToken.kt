@@ -33,10 +33,16 @@ sealed interface IrItem {
         val params: List<IrTerm>
     ): IrItem
 
-    data class Jump(
-        val left: IrTerm,
-        val right: IrTerm.Label
-    ): IrItem
+    sealed interface Jump: IrItem {
+        data class NotEqual(
+            val left: IrTerm,
+            val right: IrTerm.Label
+        ): Jump
+
+        data class Unconditional(
+            val to: IrTerm.Label
+        ): Jump
+    }
 
     data class Label(
         val value: IrTerm.Label

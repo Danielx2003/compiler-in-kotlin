@@ -108,7 +108,7 @@ private val cases = listOf(
                 right = IrTerm.Constant(5),
                 op = IrOp.Equiv,
             ),
-            IrItem.Jump(
+            IrItem.Jump.NotEqual(
                 left = IrTerm.Temp(0),
                 right = IrTerm.Label(0),
             ),
@@ -619,5 +619,70 @@ private val cases = listOf(
                 name = IrTerm.Identifier("add"),
             ),
         )
-    )
+    ),
+    IrTestCase(
+        // "int x = 1; while (x == 5) { int y = 1; }",
+        name = "while condition with equiv",
+        source = listOf(
+            AstLine.Data(
+                AstVariableDeclaration(
+                    type = AstType.INT,
+                    id = AstId.Data("x"),
+                    expr = AstExpr.Data(
+                        term = AstTerm.Data(AstConstant.Data(1)),
+                        tail = AstExprTail.EndOfTail
+                    )
+                )
+            ),
+            AstLine.Data(
+                AstWhileLoop(
+                    AstCondition(
+                        AstTerm.Data(AstId.Data("x")),
+                        AstTerm.Data(AstConstant.Data(5)),
+                        AstOpType.AstOpEquiv
+                    ),
+                    AstBody.Data(listOf(
+                        AstLine.Data(
+                            AstVariableDeclaration(
+                                AstType.INT,
+                                AstId.Data("y"),
+                                AstExpr.Data(AstTerm.Data(AstConstant.Data(1)), AstExprTail.EndOfTail)
+                            )
+                        )
+                    ))
+                )
+            )
+        ),
+        expected = listOf(
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("x"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Label(IrTerm.Label(0)),
+            IrItem.Assign(
+                lhs = IrTerm.Temp(0),
+                left = IrTerm.Identifier("x"),
+                right = IrTerm.Constant(5),
+                op = IrOp.Equiv,
+            ),
+            IrItem.Jump.NotEqual(
+                left = IrTerm.Temp(0),
+                right = IrTerm.Label(1),
+            ),
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("y"),
+                left = IrTerm.Constant(1),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Jump.Unconditional(
+                to = IrTerm.Label(0)
+            ),
+            IrItem.Label(
+                IrTerm.Label(1)
+            )
+        )
+    ),
 )

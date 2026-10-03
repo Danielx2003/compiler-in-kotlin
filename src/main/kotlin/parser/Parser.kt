@@ -110,6 +110,10 @@ class Parser(
                 parseTerminator()
                 returnToken
             }
+            LexTokenType.LEX_TOKEN_WHILE -> {
+                consume()
+                AstLine.Data(parseWhile())
+            }
             else -> throw Exception("Unexpected token ${tokens[curIdx].type}")
         }
     }
@@ -285,6 +289,20 @@ class Parser(
             }
             else -> {
                 throw Exception("Unexpected token ${tokens[curIdx].type}")
+                // do the error handling
+            }
+        }
+    }
+
+    private fun parseWhile(): AstWhileLoop {
+        return when (tokens[curIdx].type) {
+            LexTokenType.LEX_TOKEN_OPEN_BRACKET -> {
+                consume()
+
+                AstWhileLoop(parseCondition(), parseBody())
+            }
+            else -> {
+                throw Exception("Unexpected token for while ${tokens[curIdx].type}")
                 // do the error handling
             }
         }

@@ -1,5 +1,6 @@
 package scope
 
+import integration.ParserTestCase
 import org.example.parser.*
 import org.example.scope.ScopeResolver
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -379,6 +380,66 @@ private val cases = listOf(
                             )
                         )
                     )
+                )
+            )
+        ),
+        expected = true
+    ),
+    ScopeResolverTestCase(
+        name = "simple while with no condition id pre-defined",
+        // while (x == 5) { int y = 1; }
+        source = listOf(
+            AstLine.Data(
+                AstWhileLoop(
+                    AstCondition(
+                        AstTerm.Data(AstId.Data("x")),
+                        AstTerm.Data(AstConstant.Data(5)),
+                        AstOpType.AstOpEquiv
+                    ),
+                    AstBody.Data(listOf(
+                        AstLine.Data(
+                            AstVariableDeclaration(
+                                AstType.INT,
+                                AstId.Data("y"),
+                                AstExpr.Data(AstTerm.Data(AstConstant.Data(1)), AstExprTail.EndOfTail)
+                            )
+                        )
+                    ))
+                )
+            )
+        ),
+        expected = false
+    ),
+    ScopeResolverTestCase(
+        name = "simple while",
+        // int x = 1; while (x == 5) { int y = 1; }
+        source = listOf(
+            AstLine.Data(
+                AstVariableDeclaration(
+                    AstType.INT,
+                    AstId.Data("x"),
+                    AstExpr.Data(
+                        AstTerm.Data(AstConstant.Data(1)),
+                        AstExprTail.EndOfTail
+                    )
+                )
+            ),
+            AstLine.Data(
+                AstWhileLoop(
+                    AstCondition(
+                        AstTerm.Data(AstId.Data("x")),
+                        AstTerm.Data(AstConstant.Data(5)),
+                        AstOpType.AstOpEquiv
+                    ),
+                    AstBody.Data(listOf(
+                        AstLine.Data(
+                            AstVariableDeclaration(
+                                AstType.INT,
+                                AstId.Data("y"),
+                                AstExpr.Data(AstTerm.Data(AstConstant.Data(1)), AstExprTail.EndOfTail)
+                            )
+                        )
+                    ))
                 )
             )
         ),

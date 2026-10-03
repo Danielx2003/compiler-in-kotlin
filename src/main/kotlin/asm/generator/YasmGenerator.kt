@@ -39,7 +39,7 @@ class YasmGenerator: AsmGenerator {
     private fun generateItem(item: IrItem) {
         when (item) {
             is IrItem.Assign -> generateAssign(item)
-            is IrItem.Jump -> generateConditional(item)
+            is IrItem.Jump -> generateJump(item)
             is IrItem.Label -> generateLabel(item)
             is IrItem.FunctionName -> generateFunctionName(item)
             is IrItem.Params -> generateParams(item)
@@ -47,6 +47,14 @@ class YasmGenerator: AsmGenerator {
             is IrItem.Args -> generateFunctionArgs(item)
             is IrItem.FunctionCall -> generateFunctionCall(item)
             else -> throw Exception("unknown item type $item")
+        }
+    }
+
+    private fun generateJump(jump: IrItem.Jump) {
+        when (jump) {
+            is IrItem.Jump.NotEqual -> generateConditional(jump)
+            is IrItem.Jump.Unconditional ->
+                createInstructionTermRegister(YasmInstruction.JMP, jump.to, YasmRegister.NULL)
         }
     }
 
@@ -84,7 +92,7 @@ class YasmGenerator: AsmGenerator {
         createLabel(item.value)
     }
 
-    private fun generateConditional(item: IrItem.Jump) {
+    private fun generateConditional(item: IrItem.Jump.NotEqual) {
         createInstructionTermRegister(YasmInstruction.JNE, item.right, YasmRegister.NULL)
     }
 
@@ -180,6 +188,7 @@ enum class YasmInstruction(val value: String) {
     ADD("add"),
     CMP("cmp"),
     JNE("jne"),
+    JMP("jmp"),
     NULL("");
 }
 

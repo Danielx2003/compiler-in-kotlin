@@ -24,6 +24,7 @@ class Ir {
             is AstFunctionDeclaration -> irFunctionDeclaration(line.value)
             is AstReturn -> irReturn(line.value)
             is AstFuncCall -> irFunctionCall(line.value)
+            is AstWhileLoop -> irWhileLoop(line.value)
             else -> throw Exception("ir line does not handle ${line.value::class}")
         }
     }
@@ -117,7 +118,7 @@ class Ir {
 
         val label = IrTerm.Label(label++)
 
-        val item = IrItem.Jump(
+        val item = IrItem.Jump.NotEqual(
             left = conditionTemp,
             right = label,
         )
@@ -125,6 +126,28 @@ class Ir {
 
         ifStatement.body as AstBody.Data
         ifStatement.body.lines.forEach { irLine(it) }
+
+        irCreateLabel(label)
+    }
+
+    private fun irWhileLoop(loop: AstWhileLoop) {
+        val unconditional = IrItem.Label(IrTerm.Label(label++))
+        items.add(unconditional)
+
+        val conditionTemp = irCondition(loop.condition)
+
+        val label = IrTerm.Label(label++)
+
+        val item = IrItem.Jump.NotEqual(
+            left = conditionTemp,
+            right = label,
+        )
+        items.add(item)
+
+        loop.body as AstBody.Data
+        loop.body.lines.forEach { irLine(it) }
+
+        items.add(IrItem.Jump.Unconditional(unconditional.value))
 
         irCreateLabel(label)
     }

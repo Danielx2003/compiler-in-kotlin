@@ -115,9 +115,10 @@ class LexerAcceptanceTest {
                         LexToken.TypeToken("void"),
                         LexToken.IdentifierToken("add"),
                         LexToken.PunctuatorToken.OpenBracketToken(),
-                        LexToken.IdentifierToken("int"),
+                        LexToken.TypeToken("int"),
                         LexToken.IdentifierToken("x"),
-                        LexToken.IdentifierToken("int"),
+                        LexToken.PunctuatorToken.CommaToken(),
+                        LexToken.TypeToken("int"),
                         LexToken.IdentifierToken("y"),
                         LexToken.PunctuatorToken.CloseBracketToken(),
                         LexToken.PunctuatorToken.OpenScopeToken(),
@@ -128,9 +129,35 @@ class LexerAcceptanceTest {
                         LexToken.PunctuatorToken.SemiColonToken(),
                         LexToken.PunctuatorToken.CloseScopeToken(),
                         LexToken.IdentifierToken("add"),
+                        LexToken.PunctuatorToken.OpenBracketToken(),
                         LexToken.ConstantToken("1"),
+                        LexToken.PunctuatorToken.CommaToken(),
                         LexToken.ConstantToken("2"),
+                        LexToken.PunctuatorToken.CloseBracketToken(),
                         LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.EOFToken(),
+                    )
+                ),
+                Arguments.of(
+                    """
+                        while (x == 1) {
+                            int y = 1;
+                        }
+                    """.trimIndent(),
+                    listOf(
+                        LexToken.WhileToken(),
+                        LexToken.PunctuatorToken.OpenBracketToken(),
+                        LexToken.IdentifierToken("x"),
+                        LexToken.EquivToken(),
+                        LexToken.ConstantToken("1"),
+                        LexToken.PunctuatorToken.CloseBracketToken(),
+                        LexToken.PunctuatorToken.OpenScopeToken(),
+                        LexToken.TypeToken("int"),
+                        LexToken.IdentifierToken("y"),
+                        LexToken.EqualToken(),
+                        LexToken.ConstantToken("1"),
+                        LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.PunctuatorToken.CloseScopeToken(),
                         LexToken.EOFToken(),
                     )
                 )

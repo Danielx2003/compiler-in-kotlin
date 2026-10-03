@@ -21,6 +21,7 @@ class ScopeResolver(
             is AstVariableDeclaration -> resolveVariableDeclaration(line.value as AstVariableDeclaration)
             is AstFunctionDeclaration -> resolveFunctionDeclaration(line.value as AstFunctionDeclaration)
             is AstReturn -> resolveReturn(line.value as AstReturn)
+            is AstWhileLoop -> resolveWhileLoop(line.value as AstWhileLoop)
             else -> throw Exception("not impl: ${line.value::class}")
         }
     }
@@ -81,6 +82,15 @@ class ScopeResolver(
         val a = resolveCondition(ifStatement.condition)
         createSymbolTableStack()
         val b = resolveBody(ifStatement.body)
+        popSymbolTableStack()
+
+        return a && b
+    }
+
+    private fun resolveWhileLoop(whileLoop: AstWhileLoop): Boolean {
+        val a = resolveCondition(whileLoop.condition)
+        createSymbolTableStack()
+        val b = resolveBody(whileLoop.body)
         popSymbolTableStack()
 
         return a && b
