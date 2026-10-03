@@ -104,7 +104,36 @@ class LexerAcceptanceTest {
                         LexToken.EOFToken(),
                     )
                 ),
-
+                Arguments.of(
+                    """
+                        void add(int x, int y) {
+                            return x + y;
+                        }
+                        add(1, 2);
+                    """.trimIndent(),
+                    listOf(
+                        LexToken.TypeToken("void"),
+                        LexToken.IdentifierToken("add"),
+                        LexToken.PunctuatorToken.OpenBracketToken(),
+                        LexToken.IdentifierToken("int"),
+                        LexToken.IdentifierToken("x"),
+                        LexToken.IdentifierToken("int"),
+                        LexToken.IdentifierToken("y"),
+                        LexToken.PunctuatorToken.CloseBracketToken(),
+                        LexToken.PunctuatorToken.OpenScopeToken(),
+                        LexToken.ReturnToken(),
+                        LexToken.IdentifierToken("x"),
+                        LexToken.AddToken(),
+                        LexToken.IdentifierToken("y"),
+                        LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.PunctuatorToken.CloseScopeToken(),
+                        LexToken.IdentifierToken("add"),
+                        LexToken.ConstantToken("1"),
+                        LexToken.ConstantToken("2"),
+                        LexToken.PunctuatorToken.SemiColonToken(),
+                        LexToken.EOFToken(),
+                    )
+                )
             )
         }
     }
