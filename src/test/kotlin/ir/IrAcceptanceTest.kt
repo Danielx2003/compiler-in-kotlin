@@ -118,6 +118,9 @@ private val cases = listOf(
                 right = IrTerm.None,
                 op = IrOp.None
             ),
+            IrItem.Label(
+                IrTerm.Label(0)
+            )
         )
     ),
     IrTestCase(

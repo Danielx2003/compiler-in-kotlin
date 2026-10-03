@@ -33,6 +33,10 @@ sealed interface IrItem {
         val left: IrTerm,
         val right: IrTerm.Label
     ): IrItem
+
+    data class Label(
+        val value: IrTerm.Label
+    ): IrItem
 }
 
 

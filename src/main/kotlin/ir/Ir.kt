@@ -90,7 +90,7 @@ class Ir {
         ifStatement.body as AstBody.Data
         ifStatement.body.lines.forEach { irLine(it) }
 
-        irCreateIf(conditionTemp, label)
+        irCreateLabel(label)
     }
 
     private fun irCondition(condition: AstCondition): IrTerm {
@@ -164,18 +164,12 @@ class Ir {
         return tempVariable
     }
 
-    private fun irCreateIf(term: IrTerm, label: IrTerm.Label) {
-        when (term) {
-            is IrTerm.Temp -> {
-                println("ifZ t${term.value} goto ${label.value}")
-            }
-            is IrTerm.Identifier -> {
-                println("ifZ t${term.value} goto L${label.value}")
-            }
-            else -> {
-
-            }
-        }
+    private fun irCreateLabel(label: IrTerm.Label) {
+        items.add(
+            IrItem.Label(
+                label,
+            )
+        )
     }
 
     private fun AstTerm.toIr(): IrTerm {
