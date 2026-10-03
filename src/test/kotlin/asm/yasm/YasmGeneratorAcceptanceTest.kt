@@ -51,9 +51,8 @@ private val cases = listOf(
             mov [rsp-8], rax
         """.trimIndent()
     ),
-    /*
     AsmGeneratorTestCase(
-        // "int x = 1; if (x == 5) { int y = 1; }",
+        // "int x = 1; if (x == 2) { int y = 3; }",
         name = "if condition with equiv",
         source = listOf(
             IrItem.Assign(
@@ -65,22 +64,42 @@ private val cases = listOf(
             IrItem.Assign(
                 lhs = IrTerm.Temp(0),
                 left = IrTerm.Identifier("x"),
-                right = IrTerm.Constant(5),
+                right = IrTerm.Constant(2),
                 op = IrOp.Equiv,
-            ),
-            IrItem.Assign(
-                lhs = IrTerm.Identifier("y"),
-                left = IrTerm.Constant(1),
-                right = IrTerm.None,
-                op = IrOp.None
             ),
             IrItem.Jump(
                 left = IrTerm.Temp(0),
                 right = IrTerm.Label(0),
             ),
+            IrItem.Assign(
+                lhs = IrTerm.Identifier("y"),
+                left = IrTerm.Constant(3),
+                right = IrTerm.None,
+                op = IrOp.None
+            ),
+            IrItem.Label(
+                value = IrTerm.Label(0)
+            )
         ),
-        expected = true
+        expected = """
+            global _start
+            section .data
+            section .text
+            _start:
+            push rbp
+            mov rbp, rsp
+            sub rsp, 32
+            mov rax, 1
+            mov [rsp-8], rax
+            mov rax, 2
+            cmp rax, [rsp-8]
+            jne L0
+            mov rax, 3
+            mov [rsp-16], rax
+            L0:
+        """.trimIndent()
     ),
+    /*
     AsmGeneratorTestCase(
         // "int x = 1 + 2 + 3 + 4",
         name = "variable declaration with expr tail",

@@ -29,8 +29,18 @@ class YasmGenerator: AsmGenerator {
     private fun generateItem(item: IrItem) {
         when (item) {
             is IrItem.Assign -> generateAssign(item)
+            is IrItem.Jump -> generateConditional(item)
+            is IrItem.Label -> generateLabel(item)
             else -> throw Exception("unknown item type $item")
         }
+    }
+
+    private fun generateLabel(item: IrItem.Label) {
+        createLabel(item.value)
+    }
+
+    private fun generateConditional(item: IrItem.Jump) {
+        createInstructionTermRegister(YasmInstruction.JNE, item.right, YasmRegister.NULL)
     }
 
     private fun generateAssign(item: IrItem.Assign) {
@@ -85,7 +95,12 @@ class YasmGenerator: AsmGenerator {
         term: IrTerm,
         register: YasmRegister,
     ) {
-        file.appendText("\n${instruction.value} ${termToRegister(term)}, ${register.value}")
+        file.appendText("\n${instruction.value} ${termToRegister(term)}")
+        if (register != YasmRegister.NULL) file.appendText(", ${register.value}")
+    }
+
+    private fun createLabel(label: IrTerm.Label) {
+        file.appendText("\nL${label.value}:")
     }
 
     private fun termToRegister(term: IrTerm): String {
@@ -93,6 +108,7 @@ class YasmGenerator: AsmGenerator {
             is IrTerm.Identifier -> "[rsp-${offsets[term.value]}]"
             is IrTerm.Temp -> "[rsp-${offsets[term.value]}"
             is IrTerm.Constant -> "${term.value}"
+            is IrTerm.Label -> "L${term.value}"
             else -> throw Exception("unknown term type $term")
         }
     }
@@ -102,6 +118,7 @@ enum class YasmInstruction(val value: String) {
     MOV("mov"),
     ADD("add"),
     CMP("cmp"),
+    JNE("jne"),
     NULL("");
 }
 
